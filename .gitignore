@@ -1,3 +1,6 @@
 /.terraform/
-terraform.tfvars
-
+/terraform.tfvars
+/terraform.tfstate
+/terraform.tfstate.lock.info
+/.terraform.tfstate.lock.info
+/.terraform.lock.hcl
