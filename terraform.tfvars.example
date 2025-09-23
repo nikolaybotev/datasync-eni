@@ -1,0 +1,19 @@
+# Example terraform.tfvars file
+# Copy this file and customize with your values
+
+# GCP Configuration
+gcp_project_id = "feelinsosweet"
+gcp_region     = "us-east4"
+
+# AWS Configuration
+aws_region = "us-east-1"
+
+# Bucket Names (must be globally unique)
+gcs_bucket_name = "datasync-eni-source"
+s3_bucket_name  = "datasync-eni-destination"
+
+# DataSync Agent IP (replace with your actual agent IP)
+datasync_agent_ip = "10.0.1.100"
+
+# Environment
+environment = "dev"

@@ -1,0 +1,114 @@
+# IAM Role for Step Function
+resource "aws_iam_role" "step_function_role" {
+  name = "step-function-datasync-role-${var.environment}"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "states.amazonaws.com"
+        }
+      }
+    ]
+  })
+
+  tags = {
+    Name        = "Step Function DataSync Role"
+    Environment = var.environment
+  }
+}
+
+# IAM Policy for Step Function to start DataSync tasks
+resource "aws_iam_role_policy" "step_function_datasync_policy" {
+  name = "step-function-datasync-policy-${var.environment}"
+  role = aws_iam_role.step_function_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "datasync:StartTaskExecution",
+          "datasync:DescribeTaskExecution",
+          "datasync:ListTaskExecutions"
+        ]
+        Resource = aws_datasync_task.gcs_to_s3.arn
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "logs:CreateLogGroup",
+          "logs:CreateLogStream",
+          "logs:PutLogEvents"
+        ]
+        Resource = "arn:aws:logs:${var.aws_region}:*:*"
+      }
+    ]
+  })
+}
+
+# CloudWatch Log Group for Step Function
+resource "aws_cloudwatch_log_group" "step_function_logs" {
+  name              = "/aws/stepfunctions/datasync-workflow-${var.environment}"
+  retention_in_days = 14
+
+  tags = {
+    Name        = "Step Function DataSync Logs"
+    Environment = var.environment
+  }
+}
+
+# Step Function Definition
+resource "aws_sfn_state_machine" "datasync_workflow" {
+  name     = "datasync-workflow-${var.environment}"
+  role_arn = aws_iam_role.step_function_role.arn
+
+  definition = jsonencode({
+    Comment = "DataSync workflow to transfer data from GCS to S3"
+    StartAt = "StartDataSyncTask"
+    States = {
+      StartDataSyncTask = {
+        Type     = "Task"
+        Resource = "arn:aws:states:::datasync:startTaskExecution.sync"
+        Parameters = {
+          TaskArn = aws_datasync_task.gcs_to_s3.arn
+        }
+        End = true
+        Retry = [
+          {
+            ErrorEquals     = ["States.TaskFailed"]
+            IntervalSeconds = 30
+            MaxAttempts     = 3
+            BackoffRate     = 2.0
+          }
+        ]
+        Catch = [
+          {
+            ErrorEquals = ["States.ALL"]
+            Next        = "TaskFailed"
+            ResultPath  = "$.error"
+          }
+        ]
+      }
+      TaskFailed = {
+        Type  = "Fail"
+        Cause = "DataSync task execution failed"
+      }
+    }
+  })
+
+  logging_configuration {
+    log_destination        = "${aws_cloudwatch_log_group.step_function_logs.arn}:*"
+    include_execution_data = true
+    level                  = "ERROR"
+  }
+
+  tags = {
+    Name        = "DataSync Workflow"
+    Environment = var.environment
+  }
+}
