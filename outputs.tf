@@ -37,6 +37,43 @@ output "s3_bucket_arn" {
   value       = aws_s3_bucket.datasync_destination.arn
 }
 
+# VPC Resources
+output "vpc_id" {
+  description = "ID of the VPC"
+  value       = aws_vpc.datasync_vpc.id
+}
+
+output "public_subnet_id" {
+  description = "ID of the public subnet"
+  value       = aws_subnet.public.id
+}
+
+output "private_subnet_id" {
+  description = "ID of the private subnet"
+  value       = aws_subnet.private.id
+}
+
+output "security_group_id" {
+  description = "ID of the DataSync agent security group"
+  value       = aws_security_group.datasync_agent.id
+}
+
+# EC2 Resources
+output "datasync_agent_instance_id" {
+  description = "ID of the DataSync agent EC2 instance"
+  value       = aws_instance.datasync_agent.id
+}
+
+output "datasync_agent_private_ip" {
+  description = "Private IP address of the DataSync agent EC2 instance"
+  value       = aws_instance.datasync_agent.private_ip
+}
+
+output "datasync_agent_public_ip" {
+  description = "Public IP address of the DataSync agent EC2 instance (if applicable)"
+  value       = var.key_pair_name != null && length(aws_eip.datasync_agent) > 0 ? aws_eip.datasync_agent[0].public_ip : null
+}
+
 # DataSync Resources
 output "datasync_agent_arn" {
   description = "ARN of the DataSync agent"
