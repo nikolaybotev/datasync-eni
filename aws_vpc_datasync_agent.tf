@@ -110,13 +110,21 @@ resource "aws_security_group" "datasync_agent" {
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = [var.vpc_cidr]
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   ingress {
     description = "DataSync agent communication"
     from_port   = 443
     to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  ingress {
+    description = "DataSync agent internal ports"
+    from_port   = 1024
+    to_port     = 1064
     protocol    = "tcp"
     cidr_blocks = [var.vpc_cidr]
   }
@@ -153,16 +161,16 @@ resource "aws_vpc_endpoint" "datasync" {
   }
 }
 
-# VPC Endpoint for S3 (for DataSync to access S3)
-resource "aws_vpc_endpoint" "s3" {
-  vpc_id            = aws_vpc.datasync_vpc.id
-  service_name      = "com.amazonaws.${var.aws_region}.s3"
-  vpc_endpoint_type = "Gateway"
+# # VPC Endpoint for S3 (for DataSync to access S3)
+# resource "aws_vpc_endpoint" "s3" {
+#   vpc_id            = aws_vpc.datasync_vpc.id
+#   service_name      = "com.amazonaws.${var.aws_region}.s3"
+#   vpc_endpoint_type = "Gateway"
 
-  route_table_ids = [aws_route_table.private.id]
+#   route_table_ids = [aws_route_table.private.id]
 
-  tags = {
-    Name        = "s3-endpoint-${var.environment}"
-    Environment = var.environment
-  }
-}
+#   tags = {
+#     Name        = "s3-endpoint-${var.environment}"
+#     Environment = var.environment
+#   }
+# }

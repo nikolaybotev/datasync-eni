@@ -13,7 +13,7 @@ This Terraform project creates the following resources:
 - **VPC Endpoints**: Interface endpoint for DataSync and Gateway endpoint for S3
 - **EC2 Instance**: DataSync agent instance using the official AWS DataSync agent AMI
 - **S3 Bucket**: Destination bucket for DataSync
-- **DataSync Agent**: Agent for data transfer (can use existing IP or EC2 instance)
+- **DataSync Agent**: Agent for data transfer using EC2 instance
 - **DataSync Locations**: Source (GCS) and destination (S3) locations
 - **DataSync Task**: BASIC mode task without schedule
 - **Step Function**: Workflow to start DataSync task execution
@@ -30,9 +30,8 @@ This Terraform project creates the following resources:
    - S3 service permissions
    - Optional: AWS key pair for SSH access to EC2 instance
 
-3. **DataSync Agent Options**:
-   - **Option A**: Use existing DataSync agent (provide IP address)
-   - **Option B**: Let Terraform create EC2 instance with DataSync agent (recommended)
+3. **DataSync Agent**:
+   - Terraform automatically creates an EC2 instance with the DataSync agent
 
 ## Usage
 
@@ -49,9 +48,6 @@ This Terraform project creates the following resources:
    # Bucket Names (must be globally unique)
    gcs_bucket_name    = "your-datasync-source-bucket"
    s3_bucket_name     = "your-datasync-destination-bucket"
-   
-   # DataSync Agent Configuration
-   datasync_agent_ip  = null  # Leave null to use EC2 instance (recommended)
    
    # VPC Configuration
    vpc_cidr           = "10.0.0.0/16"
@@ -90,7 +86,6 @@ This Terraform project creates the following resources:
 - The GCS bucket has lifecycle rules to delete objects after 30 days
 - The EC2 instance uses the official AWS DataSync agent AMI with pre-installed software
 - VPC endpoints ensure secure communication between DataSync and AWS services
-- If using an existing DataSync agent, set `datasync_agent_ip` to the agent's IP address
 
 ## Security Considerations
 

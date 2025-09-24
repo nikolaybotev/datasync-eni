@@ -12,9 +12,6 @@ aws_region = "us-east-1"
 gcs_bucket_name = "datasync-eni-source"
 s3_bucket_name  = "datasync-eni-destination"
 
-# DataSync Agent IP (optional - leave null to use EC2 instance IP)
-datasync_agent_ip = null
-
 # VPC Configuration
 vpc_cidr              = "10.0.0.0/16"
 public_subnet_cidr    = "10.0.1.0/24"

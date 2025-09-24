@@ -69,11 +69,6 @@ output "datasync_agent_private_ip" {
   value       = aws_instance.datasync_agent.private_ip
 }
 
-output "datasync_agent_public_ip" {
-  description = "Public IP address of the DataSync agent EC2 instance (if applicable)"
-  value       = var.key_pair_name != null && length(aws_eip.datasync_agent) > 0 ? aws_eip.datasync_agent[0].public_ip : null
-}
-
 # DataSync Resources
 output "datasync_agent_arn" {
   description = "ARN of the DataSync agent"
@@ -93,6 +88,11 @@ output "datasync_s3_location_arn" {
 output "datasync_task_arn" {
   description = "ARN of the DataSync task"
   value       = aws_datasync_task.gcs_to_s3.arn
+}
+
+output "datasync_task_log_group_arn" {
+  description = "ARN of the CloudWatch log group for DataSync task"
+  value       = aws_cloudwatch_log_group.datasync_task_logs.arn
 }
 
 # Step Function Resources

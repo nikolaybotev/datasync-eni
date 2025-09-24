@@ -28,13 +28,6 @@ variable "s3_bucket_name" {
   type        = string
 }
 
-# DataSync Configuration
-variable "datasync_agent_ip" {
-  description = "IP address of the DataSync agent (optional if using EC2 instance)"
-  type        = string
-  default     = null
-}
-
 # VPC Configuration
 variable "vpc_cidr" {
   description = "CIDR block for the VPC"

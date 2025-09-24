@@ -73,7 +73,7 @@ resource "aws_sfn_state_machine" "datasync_workflow" {
     States = {
       StartDataSyncTask = {
         Type     = "Task"
-        Resource = "arn:aws:states:::datasync:startTaskExecution.sync"
+        Resource = "arn:aws:states:::aws-sdk:datasync:startTaskExecution"
         Parameters = {
           TaskArn = aws_datasync_task.gcs_to_s3.arn
         }
