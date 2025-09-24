@@ -32,11 +32,16 @@ resource "aws_iam_role_policy" "step_function_datasync_policy" {
       {
         Effect = "Allow"
         Action = [
-          "datasync:StartTaskExecution",
-          "datasync:DescribeTaskExecution",
-          "datasync:ListTaskExecutions"
+          "datasync:StartTaskExecution"
         ]
         Resource = aws_datasync_task.gcs_to_s3.arn
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "datasync:DescribeTaskExecution"
+        ]
+        Resource = "${aws_datasync_task.gcs_to_s3.arn}/execution/*"
       },
       {
         Effect = "Allow"
@@ -91,7 +96,7 @@ resource "aws_sfn_state_machine" "datasync_workflow" {
         Parameters = {
           TaskArn = aws_datasync_task.gcs_to_s3.arn
         }
-        End = true
+        Next = "CheckDataSyncTask"
         Retry = [
           {
             ErrorEquals     = ["States.TaskFailed"]
@@ -107,6 +112,54 @@ resource "aws_sfn_state_machine" "datasync_workflow" {
             ResultPath  = "$.error"
           }
         ]
+      }
+      CheckDataSyncTask = {
+        Type     = "Task"
+        Resource = "arn:aws:states:::aws-sdk:datasync:describeTaskExecution"
+        Parameters = {
+          "TaskExecutionArn.$" = "$.TaskExecutionArn"
+        }
+        Next = "CheckTaskStatus"
+        Retry = [
+          {
+            ErrorEquals     = ["States.TaskFailed"]
+            IntervalSeconds = 5
+            MaxAttempts     = 3
+            BackoffRate     = 1.5
+          }
+        ]
+        Catch = [
+          {
+            ErrorEquals = ["States.ALL"]
+            Next        = "TaskFailed"
+            ResultPath  = "$.error"
+          }
+        ]
+      }
+      CheckTaskStatus = {
+        Type = "Choice"
+        Choices = [
+          {
+            Variable = "$.Status"
+            StringEquals = "SUCCESS"
+            Next = "TaskCompleted"
+          },
+          {
+            Variable = "$.Status"
+            StringEquals = "ERROR"
+            Next = "TaskFailed"
+          }
+        ]
+        Default = "WaitBeforeCheck"
+      }
+      WaitBeforeCheck = {
+        Type = "Wait"
+        Seconds = 5
+        Next = "CheckDataSyncTask"
+      }
+      TaskCompleted = {
+        Type = "Succeed"
+        Comment = "DataSync task completed successfully"
       }
       TaskFailed = {
         Type  = "Fail"
