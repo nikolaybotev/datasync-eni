@@ -68,7 +68,9 @@ resource "aws_iam_role_policy" "datasync_s3_policy" {
           "s3:ListBucket",
           "s3:ListBucketMultipartUploads",
           "s3:GetObject",
+          "s3:GetObjectTagging",
           "s3:PutObject",
+          "s3:PutObjectTagging",
           "s3:DeleteObject",
           "s3:AbortMultipartUpload",
           "s3:ListMultipartUploadParts"

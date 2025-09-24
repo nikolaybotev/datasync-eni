@@ -30,6 +30,7 @@ resource "aws_datasync_task" "gcs_to_s3" {
     verify_mode            = "ONLY_FILES_TRANSFERRED"
     atime                  = "BEST_EFFORT"
     mtime                  = "PRESERVE"
+    object_tags            = "NONE"
   }
 
   tags = {
